@@ -269,6 +269,8 @@
     "subsystemsAria": "",
     "selectPrompt": "",
     "close": "",
+    "blackBackground": "",
+    "whiteBackground": "",
     "exploreButton": "",
     "explorePending": ""
   },

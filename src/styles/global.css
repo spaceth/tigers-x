@@ -962,6 +962,9 @@ a {
   border-radius: var(--radius-l);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
 }
+.stage-viewport.is-black {
+  background: #000;
+}
 
 .stage-viewport canvas {
   outline: none;
@@ -1222,6 +1225,33 @@ html.is-exploring .story-stage {
 .button.explore-return:hover {
   background: color-mix(in srgb, #fff 88%, #000);
   color: #000;
+}
+.explore-canvas-bg {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 2rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #000 18%, #fff);
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+}
+.explore-canvas-bg:hover {
+  background: color-mix(in srgb, #fff 88%, #000);
+  color: #000;
+}
+.stage-viewport.is-black .explore-canvas-bg {
+  border-color: color-mix(in srgb, #fff 28%, #000);
 }
 
 /* ------------------------------------------------- Flow diagram (chip) */
@@ -2267,6 +2297,10 @@ html.is-exploring .story-stage {
   }
   .explore-detail {
     min-height: 0;
+  }
+  .explore-canvas-bg {
+    right: 1.25rem;
+    bottom: 1.25rem;
   }
 
   .scroller {
