@@ -125,7 +125,7 @@ const labelIds = Object.keys(labels) as LabelId[];
 const labelBounds = Object.fromEntries(labelIds.map((id) => [id, boundsOf(labels[id].parts)])) as Record<LabelId, THREE.Box3>;
 const labelOwner = Object.fromEntries(labelIds.map((id) => [id, labels[id].parts[0]])) as Record<LabelId, number>;
 
-function Director({ payload, narrow, reducedMotion }: DirectorProps) {
+function Director({ payload, narrow, reducedMotion, blackBackground = false }: DirectorProps) {
   const { camera, size, invalidate, gl, scene } = useThree();
   const guides = useMemo(buildGuides, []);
   const shadowTex = useMemo(makeShadowTexture, []);
@@ -139,7 +139,7 @@ function Director({ payload, narrow, reducedMotion }: DirectorProps) {
 
   // Re-render on any story change, on resize and when the stage becomes visible.
   useEffect(() => subscribeStory(() => storyState.stageVisible && invalidate()), [invalidate]);
-  useEffect(() => invalidate(), [size, narrow, reducedMotion, invalidate]);
+  useEffect(() => invalidate(), [size, narrow, reducedMotion, blackBackground, invalidate]);
 
   useEffect(() => () => {
     guides.lines.geometry.dispose();
@@ -215,7 +215,7 @@ function Director({ payload, narrow, reducedMotion }: DirectorProps) {
     shown.current = pose;
 
     // 3. Model.
-    applyPose(payload, pose);
+    applyPose(payload, pose, blackBackground);
 
     // 4. Camera (orbit controls own it while exploring).
     if (!exploring) {

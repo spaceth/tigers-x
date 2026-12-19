@@ -192,7 +192,7 @@ export function Stage() {
             aria-pressed={blackBackground}
             onClick={() => setBlackBackground((on) => !on)}
           >
-            {blackBackground ? copy.stage.whiteBackground : copy.stage.blackBackground}
+            {copy.stage.blackBackground}
           </button>
         )}
         {(status === 'idle' || status === 'loading') && (

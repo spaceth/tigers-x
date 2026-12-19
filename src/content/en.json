@@ -270,7 +270,6 @@
     "selectPrompt": "Select a subsystem to highlight it and read its function.",
     "close": "Close",
     "blackBackground": "Black background",
-    "whiteBackground": "White background",
     "exploreButton": "Explore the hardware",
     "explorePending": "The interactive explorer becomes available once the 3D model has loaded."
   },

@@ -1250,8 +1250,26 @@ html.is-exploring .story-stage {
   background: color-mix(in srgb, #fff 88%, #000);
   color: #000;
 }
+.explore-canvas-bg:focus-visible {
+  outline-color: #000;
+}
+.explore-canvas-bg[aria-pressed='true'] {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+.explore-canvas-bg[aria-pressed='true']:hover {
+  background: color-mix(in srgb, #000 88%, #fff);
+  color: #fff;
+}
 .stage-viewport.is-black .explore-canvas-bg {
   border-color: color-mix(in srgb, #fff 28%, #000);
+}
+.stage-viewport.is-black .explore-canvas-bg:focus-visible {
+  outline-color: #fff;
+}
+.stage-viewport.is-black .explore-canvas-bg[aria-pressed='true'] {
+  border-color: #fff;
 }
 
 /* ------------------------------------------------- Flow diagram (chip) */
