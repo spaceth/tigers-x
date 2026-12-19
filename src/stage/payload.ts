@@ -79,6 +79,7 @@ const roleLooks: Record<MaterialRole, RoleLook> = {
 const warm = new THREE.Color(brand.accentWarm);
 const deep = new THREE.Color(brand.accentDeep);
 const backdrop = new THREE.Color('#ffffff');
+const nightBackdrop = new THREE.Color('#000000');
 
 interface MaterialSlot {
   material: THREE.MeshStandardMaterial;
@@ -202,12 +203,13 @@ export function partOffsetMm(part: PayloadPart | PartMotion[], rigAmounts: Resol
 const tmp = new THREE.Vector3();
 const tmpColor = new THREE.Color();
 
-export function applyPose(payload: Payload, pose: ResolvedPose) {
+export function applyPose(payload: Payload, pose: ResolvedPose, blackBackground = false) {
   for (const p of payload.parts) {
     partOffsetMm(p, pose.rigs, tmp);
     p.mesh.position.set(p.base.x + tmp.x / 1000, p.base.y + tmp.y / 1000, p.base.z + tmp.z / 1000);
   }
 
+  const dimToward = blackBackground ? nightBackdrop : backdrop;
   for (const slot of payload.slots) {
     const look = pose.look[slot.sub];
     const m = slot.material;
@@ -215,7 +217,7 @@ export function applyPose(payload: Payload, pose: ResolvedPose) {
     tmpColor.copy(slot.base);
     if (slot.role === 'chipBase' && pose.channels > 0) tmpColor.lerp(deep, 0.92 * pose.channels);
     if (!noHighlight && look.highlight > 0) tmpColor.lerp(warm, 0.88 * look.highlight);
-    if (look.dim > 0) tmpColor.lerp(backdrop, 0.62 * look.dim);
+    if (look.dim > 0) tmpColor.lerp(dimToward, 0.62 * look.dim);
     m.color.copy(tmpColor);
     m.emissive.copy(warm).multiplyScalar(noHighlight ? 0 : 0.04 * look.highlight);
 

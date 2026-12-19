@@ -15,6 +15,7 @@ import { applyPose, boundsOf, buildPayload, loadPayloadModel, partOffsetMm, type
 export interface StageCanvasProps {
   narrow: boolean;
   reducedMotion: boolean;
+  blackBackground?: boolean;
   onReady: () => void;
   onError: (err: Error) => void;
   onProgress: (fraction: number) => void;
@@ -124,7 +125,7 @@ const labelIds = Object.keys(labels) as LabelId[];
 const labelBounds = Object.fromEntries(labelIds.map((id) => [id, boundsOf(labels[id].parts)])) as Record<LabelId, THREE.Box3>;
 const labelOwner = Object.fromEntries(labelIds.map((id) => [id, labels[id].parts[0]])) as Record<LabelId, number>;
 
-function Director({ payload, narrow, reducedMotion }: DirectorProps) {
+function Director({ payload, narrow, reducedMotion, blackBackground = false }: DirectorProps) {
   const { camera, size, invalidate, gl, scene } = useThree();
   const guides = useMemo(buildGuides, []);
   const shadowTex = useMemo(makeShadowTexture, []);
@@ -138,7 +139,7 @@ function Director({ payload, narrow, reducedMotion }: DirectorProps) {
 
   // Re-render on any story change, on resize and when the stage becomes visible.
   useEffect(() => subscribeStory(() => storyState.stageVisible && invalidate()), [invalidate]);
-  useEffect(() => invalidate(), [size, narrow, reducedMotion, invalidate]);
+  useEffect(() => invalidate(), [size, narrow, reducedMotion, blackBackground, invalidate]);
 
   useEffect(() => () => {
     guides.lines.geometry.dispose();
@@ -214,7 +215,7 @@ function Director({ payload, narrow, reducedMotion }: DirectorProps) {
     shown.current = pose;
 
     // 3. Model.
-    applyPose(payload, pose);
+    applyPose(payload, pose, blackBackground);
 
     // 4. Camera (orbit controls own it while exploring).
     if (!exploring) {
@@ -353,9 +354,20 @@ function Director({ payload, narrow, reducedMotion }: DirectorProps) {
   );
 }
 
+function CanvasBackground({ black }: { black: boolean }) {
+  const { gl, scene, invalidate } = useThree();
+  useEffect(() => {
+    const color = black ? 0x000000 : 0xffffff;
+    gl.setClearColor(color, 1);
+    scene.background = new THREE.Color(color);
+    invalidate();
+  }, [black, gl, scene, invalidate]);
+  return null;
+}
+
 function Scene(props: StageCanvasProps) {
   const [payload, setPayload] = useState<Payload | null>(null);
-  const { onReady, onError, onProgress } = props;
+  const { onReady, onError, onProgress, blackBackground = false } = props;
   const exploring = useExploring();
   useEnvironment();
 
@@ -381,6 +393,7 @@ function Scene(props: StageCanvasProps) {
 
   return (
     <>
+      <CanvasBackground black={blackBackground} />
       <hemisphereLight args={['#ffffff', '#d9d6cf', 0.75]} />
       <directionalLight position={[-160, 320, 220]} intensity={1.7} />
       <directionalLight position={[300, 120, -200]} intensity={0.45} />

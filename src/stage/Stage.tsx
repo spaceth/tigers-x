@@ -75,6 +75,7 @@ export function Stage() {
   const selected = useStory((s) => s.selected);
   const [status, setStatus] = useState<Status>('idle');
   const [progress, setProgress] = useState(0);
+  const [blackBackground, setBlackBackground] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -112,7 +113,10 @@ export function Stage() {
   const onProgress = useCallback((f: number) => setProgress(f), []);
 
   // Explore mode: modal layer with focus management and Escape to return.
-  const exitExplore = useCallback(() => setStory({ exploring: false, selected: null }), []);
+  const exitExplore = useCallback(() => {
+    setBlackBackground(false);
+    setStory({ exploring: false, selected: null });
+  }, []);
   useEffect(() => {
     if (!exploring) return;
     returnFocus.current = document.activeElement as HTMLElement | null;
@@ -157,10 +161,17 @@ export function Stage() {
       aria-modal={exploring || undefined}
       aria-labelledby={exploring ? 'explore-title' : undefined}
     >
-      <div className="stage-viewport">
+      <div className={`stage-viewport${exploring && blackBackground ? ' is-black' : ''}`}>
         {showCanvas && (
           <Suspense fallback={null}>
-            <StageCanvas narrow={narrow} reducedMotion={reducedMotion} onReady={onReady} onError={onError} onProgress={onProgress} />
+            <StageCanvas
+              narrow={narrow}
+              reducedMotion={reducedMotion}
+              blackBackground={exploring && blackBackground}
+              onReady={onReady}
+              onError={onError}
+              onProgress={onProgress}
+            />
           </Suspense>
         )}
         {(status === 'unsupported' || status === 'error') && <StaticFallback reason={status} />}
@@ -173,6 +184,16 @@ export function Stage() {
               <Label key={g.id} id={g.id} text={g.text} guide />
             ))}
           </div>
+        )}
+        {exploring && (
+          <button
+            type="button"
+            className="explore-canvas-bg"
+            aria-pressed={blackBackground}
+            onClick={() => setBlackBackground((on) => !on)}
+          >
+            {copy.stage.blackBackground}
+          </button>
         )}
         {(status === 'idle' || status === 'loading') && (
           <div className="stage-loading" role="status">
